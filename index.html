@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视觉参考库</title>
+<link rel="stylesheet" href="app/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div>
+        <h1>视觉参考库</h1>
+        <p id="stats" class="stats"></p>
+      </div>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="搜名称、用途、标签…" autocomplete="off">
+    </label>
+  </div>
+  <nav id="tabs" class="tabs" aria-label="分类"></nav>
+  <div id="filters" class="filters"></div>
+</header>
+
+<main>
+  <p id="hint" class="hint"></p>
+  <section id="grid" class="grid"></section>
+  <section id="map" class="map" hidden></section>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<footer id="foot" class="foot"></footer>
+
+<dialog id="detail" class="detail">
+  <button class="d-close" type="button" aria-label="关闭" data-close>×</button>
+  <div id="d-body"></div>
+  <div class="d-nav">
+    <button type="button" data-step="-1">← 上一张</button>
+    <button type="button" data-step="1">下一张 →</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/motion-prompt/runtime.js"></script>
+<script>
+  // 某个动画包出错时不影响整页
+  (function () {
+    var real = MotionPrompt.pack;
+    MotionPrompt.failed = {};
+    MotionPrompt.pack = function (id, factory) {
+      try { return real.call(MotionPrompt, id, factory); } catch (e) { MotionPrompt.failed[id] = true; return null; }
+    };
+  })();
+</script>
+<script src="vendor/motion-prompt/packs/motion/pack.js"></script>
+<script src="vendor/motion-prompt/packs/camera/pack.js"></script>
+<script src="vendor/motion-prompt/packs/ui/pack.js"></script>
+<script src="vendor/motion-prompt/packs/lp/pack.js"></script>
+<script src="vendor/motion-prompt/packs/photo/pack.js"></script>
+<script src="vendor/motion-prompt/packs/motion2/pack.js"></script>
+<script src="vendor/motion-prompt/packs/lp2/pack.js"></script>
+<script src="vendor/motion-prompt/packs/camera2/pack.js"></script>
+<script src="vendor/motion-prompt/packs/artstyle/pack.js"></script>
+<script src="vendor/motion-prompt/packs/diagram/pack.js"></script>
+<script src="data.js"></script>
+<script src="app/app.js"></script>
+</body>
+</html>
