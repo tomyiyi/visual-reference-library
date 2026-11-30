@@ -136,9 +136,16 @@
 
   // ------------------------------------------------------------ 顶栏
   function renderStats() {
-    var parts = ["风格 " + LIB.styles.length, "口播卡片 " + (LIB.cards || []).length];
+    var charsN = LIB.styles.filter(function (s) { return s.family === "开源素材资产" || s.id === "S24" || s.id === "S25"; }).length;
+    var ossN = LIB.styles.filter(function (s) { return s.family === "开源动画库" || s.family === "Lemo 66套" || s.family === "MG 15套"; }).length;
+    var parts = [
+      "风格 " + LIB.styles.length,
+      "人物与场景 " + charsN,
+      "开源动画库 " + ossN,
+      "口播卡片 " + (LIB.cards || []).length
+    ];
     if (CARRIES.length) parts.push("衔接 " + CARRIES.length);
-    parts = parts.concat(["动作 " + LIB.motions.length, "音效 " + LIB.sfx.length]);
+    parts = parts.concat(["动作/镜头 " + LIB.motions.length, "音效 " + LIB.sfx.length]);
     if (!PUBLIC) parts.push("收藏 " + LIB.refs.length);
     $("#stats").textContent = parts.join(" · ") + " ｜ 点卡片看详情，「复制」直接粘给 AI";
   }
@@ -1005,6 +1012,9 @@
   $("#q").addEventListener("input", function (ev) {
     clearTimeout(qTimer);
     qTimer = setTimeout(function () { state.q = ev.target.value.trim(); render(); }, 120);
+  });
+  document.querySelectorAll("[data-jump-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { switchTab(b.dataset.jumpTab); });
   });
 
   renderStats();
