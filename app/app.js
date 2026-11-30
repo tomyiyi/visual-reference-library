@@ -18,10 +18,17 @@
   var RULES = [], ruleGroupOf = {};
   RULE_GROUPS.forEach(function (g) { g.rules.forEach(function (r) { ruleGroupOf[r.id] = g; RULES.push(r); }); });
 
+  var ENGINE_FAMILIES = { "开源动画库": 1, "Lemo 66套": 1, "MG 15套": 1 };
+  var CHAR_FAMILIES = { "开源素材资产": 1 };
+  function isPureStyle(s) { return !ENGINE_FAMILIES[s.family] && !CHAR_FAMILIES[s.family]; }
+  function isCharAsset(s) { return !!CHAR_FAMILIES[s.family] || s.id === "S24" || s.id === "S25"; }
+  function isOssAnim(s) { return !!ENGINE_FAMILIES[s.family]; }
+
   var TABS = [
-    { id: "风格", kind: "styles", hint: "每张卡是一套风格的<b>设计参数</b>，小样按参数自动画出（白板系列另附样图）。复制提示词给 AI，或把参数换算成模板皮肤。" },
-    { id: "人物与场景", kind: "chars", hint: "<b>开源免费卡通人物、场景、道具与中医IP角色库</b>，带可视化样图，点开直接复用，不用每次重新抽卡。" },
-    { id: "开源动画库", kind: "oss_anim", hint: "收录 <b>GitHub 开源动画引擎（A01-A08）、Lemo 66套、MG 15套</b>，可直接按编号喂给 HyperFrames / OpenCreator。" },
+    { id: "风格", kind: "styles", hint: "纯设计风格（<b>24 套</b>）：每张卡是一套风格的<b>设计参数</b>，小样按参数自动画出。点开可复制 AI 提示词或 <b>OpenCreator JSON</b>。" },
+    { id: "架构管线", kind: "pipeline", hint: "<b>OpenCreator v2.0 统一架构</b>：四大生产引擎选型、六步交接流程与全链路硬门禁，一键复制启动命令。" },
+    { id: "人物与场景", kind: "chars", hint: "<b>开源免费卡通人物、场景、道具与角色 IP 库</b>，带可视化样图，点开直接复用或导出 OpenCreator 配置。" },
+    { id: "开源动画库", kind: "oss_anim", hint: "收录 <b>GitHub 开源动画引擎（A01–A20）、Lemo 66套、MG 套系</b>，可按家族筛选并直接喂给 HyperFrames / OpenCreator。" },
     { id: "分布", kind: "map", hint: "风格里<b>哪些重复、哪里空着</b>。按底色、载体、节奏、人物处理四条轴排；点风格编号看详情。" },
     { id: "口播卡片", kind: "cards", hint: "来自自己的成片。先按<b>口播说到什么</b>选卡，再按版式（A 人物全屏 / B 上卡下人 / C 全屏深色 / S 录屏横屏）排。每张卡带画面特点和音效节奏。" },
     { id: "衔接", kind: "carries", hint: "上一段画面怎么<b>长成</b>下一段，而不是被换掉：交界处要有<b>一个东西活下来</b>，并且移动或缩放到下一段里。小样只是示意，点开看做法。" },
@@ -34,6 +41,7 @@
     { id: "收藏", kind: "refs", hint: "刷到的好包装。截图<b>只自用</b>，不进公开版。" },
     { id: "资源", kind: "links", hint: "外部资源只放链接和一句话，用之前看清授权。" }
   ].filter(function (t) {
+    if (t.kind === "pipeline") return !!(LIB.pipelines && LIB.pipelines.engines && LIB.pipelines.engines.length);
     if (t.kind === "carries") return CARRIES.length > 0;
     if (t.kind === "rules") return RULES.length > 0;
     return !(PUBLIC && (t.kind === "refs" || t.kind === "map"));
@@ -77,9 +85,10 @@
   // ------------------------------------------------------------ 数据筛选
   function allItems(tab) {
     switch (tab.kind) {
-      case "styles": return LIB.styles;
-      case "chars": return LIB.styles.filter(function (s) { return s.family === "开源素材资产" || s.id === "S24" || s.id === "S25"; });
-      case "oss_anim": return LIB.styles.filter(function (s) { return s.family === "开源动画库" || s.family === "Lemo 66套" || s.family === "MG 15套"; });
+      case "styles": return LIB.styles.filter(isPureStyle);
+      case "pipeline": return (LIB.pipelines && LIB.pipelines.engines) || [];
+      case "chars": return LIB.styles.filter(isCharAsset);
+      case "oss_anim": return LIB.styles.filter(isOssAnim);
       case "cards": return (LIB.layouts || []).concat(LIB.cards || []);
       case "motion": return LIB.motions.filter(function (m) { return m.tab === tab.id; });
       case "sfx": return LIB.sfx;
@@ -103,6 +112,7 @@
       case "refs": return [it.id, it.title, it.author, it.look, it.learn.join(" ")].join(" ");
       case "links": return [it.name, it.what, it.license].join(" ");
       case "carries": return [it.id, it.name, it.en, it.what, it.use, it.how].join(" ");
+      case "pipeline": return [it.id, it.name, it.en, it.status, it.entry, it.stack, (it.fit || []).join(" ")].join(" ");
       case "rules": return [it.id, it.text, it.check, it.why, (ruleGroupOf[it.id] || {}).name].join(" ");
     }
     return "";
@@ -116,7 +126,7 @@
     var list = allItems(tab).filter(function (it) { return matches(it, tab.kind, state.q); });
     if (state.pub) list = list.filter(function (it) { return it.public !== false; });
     if (ignoreChips) return list;
-    if (tab.kind === "styles" && state.filter !== "all") list = list.filter(function (s) { return s.family === state.filter; });
+    if ((tab.kind === "styles" || tab.kind === "oss_anim") && state.filter !== "all") list = list.filter(function (s) { return s.family === state.filter; });
     if (tab.kind === "cards" && state.filter !== "all") {
       list = list.filter(function (c) {
         if (state.filter === "type:layout") return !c.scene;
@@ -136,18 +146,20 @@
 
   // ------------------------------------------------------------ 顶栏
   function renderStats() {
-    var charsN = LIB.styles.filter(function (s) { return s.family === "开源素材资产" || s.id === "S24" || s.id === "S25"; }).length;
-    var ossN = LIB.styles.filter(function (s) { return s.family === "开源动画库" || s.family === "Lemo 66套" || s.family === "MG 15套"; }).length;
+    var pureN = LIB.styles.filter(isPureStyle).length;
+    var charsN = LIB.styles.filter(isCharAsset).length;
+    var ossN = LIB.styles.filter(isOssAnim).length;
     var parts = [
-      "风格 " + LIB.styles.length,
+      "风格 " + pureN,
       "人物与场景 " + charsN,
       "开源动画库 " + ossN,
       "口播卡片 " + (LIB.cards || []).length
     ];
     if (CARRIES.length) parts.push("衔接 " + CARRIES.length);
+    if (RULES.length) parts.push("门禁 " + RULES.length);
     parts = parts.concat(["动作/镜头 " + LIB.motions.length, "音效 " + LIB.sfx.length]);
     if (!PUBLIC) parts.push("收藏 " + LIB.refs.length);
-    $("#stats").textContent = parts.join(" · ") + " ｜ 点卡片看详情，「复制」直接粘给 AI";
+    $("#stats").textContent = parts.join(" · ") + " ｜ 点卡片看详情，支持复制提示词或 OpenCreator JSON";
   }
   function renderTabs() {
     var nav = $("#tabs");
@@ -185,10 +197,11 @@
     box.innerHTML = "";
     var tab = tabOf(state.tab);
     var setF = function (v) { return function () { state.filter = v; render(); }; };
-    if (tab.kind === "styles") {
-      box.appendChild(chip("全部", state.filter === "all", setF("all")));
+    if (tab.kind === "styles" || tab.kind === "oss_anim") {
+      var pool = allItems(tab);
+      box.appendChild(chip("全部 " + pool.length, state.filter === "all", setF("all")));
       LIB.families.forEach(function (f) {
-        var n = LIB.styles.filter(function (s) { return s.family === f; }).length;
+        var n = pool.filter(function (s) { return s.family === f; }).length;
         if (n) box.appendChild(chip(esc(f) + " " + n, state.filter === f, setF(f)));
       });
     }
@@ -639,6 +652,41 @@
     lines.push("要求：段落交界处是同一个元素活下来，移动或缩放到下一段；不要旧画面淡出、新画面淡入。");
     return lines.join("\n");
   }
+  function openCreatorJson(it, kind) {
+    if (kind === "style") {
+      var t = it.tokens || {};
+      return JSON.stringify({
+        schema: "opencreator.style_preset.v2",
+        styleId: it.id, name: it.name, en: it.en, family: it.family,
+        palette: { bg: t.bg, surface: t.surface, ink: t.ink, accent: t.accent, accent2: t.accent2, highlight: t.highlight },
+        fonts: it.fonts || {}, motionIds: it.motion || [], sfx: it.sfx || [],
+        safeZone: { width: 1080, height: 1920, top: 170, bottom: 440, right: 130 },
+        audioGate: { targetLufs: -13, maxTruePeak: -1.0, bgmDuckingDb: -14 }
+      }, null, 2);
+    }
+    if (kind === "motion") {
+      return JSON.stringify({
+        schema: "opencreator.motion_atom.v2",
+        motionId: it.id, name: it.name, en: it.en, pack: it.pack, cycleSec: it.cycle,
+        spec: it.spec || [], usage: it.note || it.meaning || ""
+      }, null, 2);
+    }
+    if (kind === "card") {
+      return JSON.stringify({
+        schema: "opencreator.card_block.v2",
+        cardId: it.id, name: it.name, en: it.en || "", layout: it.layout, scene: it.scene || "",
+        use: it.use, cues: it.cues || "", sfx: it.sfx || []
+      }, null, 2);
+    }
+    if (kind === "carry") {
+      return JSON.stringify({
+        schema: "opencreator.carry_transition.v2",
+        carryId: it.id, name: it.name, en: it.en, how: it.how || "",
+        motionIds: it.motion || [], sfx: it.sfx || []
+      }, null, 2);
+    }
+    return JSON.stringify(it, null, 2);
+  }
   function copy(text, msg) {
     var done = function () { toast(msg || "已复制"); };
     if (navigator.clipboard && window.isSecureContext !== false) {
@@ -683,7 +731,9 @@
     nav.i = (nav.i + d + nav.list.length) % nav.list.length;
     nav.open(nav.list[nav.i], nav.list);
   }
-  function jump(id) {
+  function jump(id, kind) {
+    if (kind === "carry" && carryById[id]) return openCarry(carryById[id], [carryById[id]]);
+    if (kind === "style" && styleById[id]) return openStyle(styleById[id], [styleById[id]]);
     if (motionById[id]) return openMotion(motionById[id], [motionById[id]]);
     if (styleById[id]) return openStyle(styleById[id], [styleById[id]]);
     if (refById[id]) return openRef(refById[id], [refById[id]]);
@@ -706,7 +756,7 @@
       sec("含义", "<p>" + esc(m.meaning) + "</p>") +
       (m.note ? sec("口播里什么时候用", "<p>" + esc(m.note) + "</p>") : "") +
       sec("示范说法", '<p class="ask">' + esc(m.ask) + "</p>") +
-      '<div class="actions"><button class="btn primary" type="button" id="c-all">复制给 AI（含规格）</button><button class="btn" type="button" id="c-name">只复制名称</button></div>' +
+      '<div class="actions"><button class="btn primary" type="button" id="c-all">复制给 AI（含规格）</button><button class="btn" type="button" id="c-oc">复制 OpenCreator JSON</button><button class="btn" type="button" id="c-name">只复制名称</button></div>' +
       (usedBy.length ? sec("用到它的风格", usedBy.map(function (s) { return jumpBtn(s.id); }).join("")) : "") +
       "</div></div>" +
       (m.spec.length ? sec("规格（英文原文，数字取自动画代码）", '<ul class="spec">' + m.spec.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>") : "") +
@@ -717,6 +767,7 @@
     openDialog(html, list, m, openMotion);
     $("#c-all").onclick = function () { copy(motionText(m), "已复制 #" + m.id + "（含规格）"); };
     $("#c-name").onclick = function () { copy("#" + m.id + " " + m.name + "（" + m.en + "）", "已复制名称"); };
+    $("#c-oc").onclick = function () { copy(openCreatorJson(m, "motion"), "已复制 OpenCreator JSON"); };
     var cv = $("#d-canvas");
     var scale = 1;
     if (p.scalable) {
@@ -740,7 +791,7 @@
       sec(isCard ? "口播里什么时候用" : "适合", "<p>" + esc(c.use) + "</p>") +
       sec("画面", "<p>" + esc(c.look) + "</p>") +
       sec("节奏和音效", "<p>" + esc(c.cues) + "</p>" + (c.sfx && c.sfx.length ? '<div style="margin-top:6px">' + c.sfx.map(function (id) { var e = sfxById[id]; return '<button class="jump" type="button" data-play="' + esc(id) + '">▶ ' + esc(e ? e.name : id) + "</button>"; }).join("") + "</div>" : "")) +
-      '<div class="actions"><button class="btn primary" type="button" id="c-card">复制给 AI</button></div>' +
+      '<div class="actions"><button class="btn primary" type="button" id="c-card">复制给 AI</button><button class="btn" type="button" id="c-oc">复制 OpenCreator JSON</button></div>' +
       (!isCard && related.length ? sec("这个版式里的卡片", "<div>" + related.map(jumpBtn).join("") + "</div>") : "") +
       (isCard ? sec("所在版式", "<div>" + (LIB.layouts || []).filter(function (l) { return l.layout === c.layout; }).map(function (l) { return jumpBtn(l.id); }).join("") + "</div>") : "") +
       (styles.length ? sec("配套风格", "<div>" + styles.map(function (x) { return jumpBtn(x.id); }).join("") + "</div>") : "") +
@@ -750,6 +801,7 @@
       sec("来源", '<p class="spec">' + esc((c.source || {}).credit || "") + "</p>");
     openDialog(html, list, c, openCard);
     $("#c-card").onclick = function () { copy(cardText(c), "已复制 " + c.id + " " + c.name); };
+    $("#c-oc").onclick = function () { copy(openCreatorJson(c, "card"), "已复制 OpenCreator JSON"); };
   }
   function openStyle(s, list) {
     var t = s.tokens;
@@ -768,7 +820,7 @@
       (s.note ? '<p class="warn">' + esc(s.note) + "</p>" : "") +
       '<div class="d-grid"><div>' + mocks + "</div><div>" +
       sec("提示词", "<p>" + esc(s.prompt) + "</p>") +
-      '<div class="actions"><button class="btn primary" type="button" id="c-style">复制给 AI（含参数）</button><button class="btn" type="button" id="c-tok">只复制设计参数</button></div>' +
+      '<div class="actions"><button class="btn primary" type="button" id="c-style">复制给 AI（含参数）</button><button class="btn" type="button" id="c-oc">复制 OpenCreator JSON</button><button class="btn" type="button" id="c-tok">只复制设计参数</button></div>' +
       (s.avoid ? sec("避免", "<p>" + esc(s.avoid) + "</p>") : "") +
       (cardsOfStyle(s).length ? sec("配套口播卡片", "<div>" + cardsOfStyle(s).map(jumpBtn).join("") + "</div>") : "") +
       sec("动作性格", "<div>" + s.motion.map(jumpBtn).join("") + "</div>" + (s.motionNote ? '<p class="spec">' + esc(s.motionNote) + "</p>" : "")) +
@@ -780,6 +832,7 @@
     openDialog(html, list, s, openStyle);
     $("#c-style").onclick = function () { copy(styleText(s), "已复制「" + s.name + "」"); };
     $("#c-tok").onclick = function () { copy(JSON.stringify(t, null, 2), "已复制设计参数"); };
+    $("#c-oc").onclick = function () { copy(openCreatorJson(s, "style"), "已复制 OpenCreator JSON"); };
   }
   function openRef(r, list) {
     var html = '<div class="d-head"><span class="id">' + r.id + "</span><h2>" + esc(r.title) + "</h2></div>" +
@@ -805,7 +858,7 @@
       '<div class="d-grid"><div><div class="carry-big">' + cvHTML(k) + '</div><p class="mnote carry-cap">示意动画：灰色是画面里的东西，橙色是活下来的那一个。</p></div><div>' +
       (k.what ? sec("是什么", "<p>" + esc(k.what) + "</p>") : "") +
       (k.use ? sec("口播里什么时候用", "<p>" + esc(k.use) + "</p>") : "") +
-      '<div class="actions"><button class="btn primary" type="button" id="c-carry">复制给 AI</button></div>' +
+      '<div class="actions"><button class="btn primary" type="button" id="c-carry">复制给 AI</button><button class="btn" type="button" id="c-oc">复制 OpenCreator JSON</button></div>' +
       (k.how ? sec("做法", "<p>" + esc(k.how) + "</p>") : "") +
       (k.avoid ? sec("别这样", '<p class="avoid">' + esc(k.avoid) + "</p>") : "") +
       "</div></div>" +
@@ -818,6 +871,7 @@
     var big = dlg.querySelector(".carry-big .cv");
     if (big) big.classList.add("run");
     $("#c-carry").onclick = function () { copy(carryText(k), "已复制 " + k.id + " " + k.name); };
+    $("#c-oc").onclick = function () { copy(openCreatorJson(k, "carry"), "已复制 OpenCreator JSON"); };
   }
   // ------------------------------------------------------------ 收藏 · 节奏实测
   function rhythmHTML(rh) {
@@ -874,6 +928,7 @@
     var tab = tabOf(state.tab);
     if (tab.kind === "map") { renderMap(); return; }
     if (tab.kind === "rules") { renderRules(); return; }
+    if (tab.kind === "pipeline") { renderPipeline(); return; }
     $("#map").hidden = true; $("#grid").hidden = false;
     var list = visibleItems(tab);
     var grid = $("#grid");
@@ -999,6 +1054,42 @@
       };
     });
     $("#r-clear").onclick = function () { RULES.forEach(function (r) { setRuleDone(r.id, false); }); renderRules(); toast("已清空勾选"); };
+  }
+  function renderPipeline() {
+    var P = LIB.pipelines;
+    var box = $("#map");
+    $("#grid").hidden = true; $("#empty").hidden = true; box.hidden = false;
+    var engines = visibleItems(tabOf("架构管线"));
+    $("#hint").innerHTML = state.q ? "搜索「<b>" + esc(state.q) + "</b>」：匹配 " + engines.length + " 条引擎线。" : tabOf("架构管线").hint;
+    var h = '<div class="pipe-wrap">';
+    h += '<section class="pipe-lead"><h3>OpenCreator 视频与动画统一架构（' + esc(P.version) + ' · ' + esc(P.updatedAt) + '）</h3><p>' + esc(P.summary) + '</p></section>';
+    h += '<section class="pipe-metrics">' + (P.metrics || []).map(function (m) {
+      return '<div class="pipe-metric"><span class="pk">' + esc(m.k) + '</span><span class="pv">' + esc(m.v) + '</span><span class="pn">' + esc(m.note) + '</span></div>';
+    }).join("") + '</section>';
+    h += '<section class="msec"><h3>四大生产引擎路由（按视频形态选型）</h3><div class="pipe-engines">' + engines.map(function (e) {
+      return '<article class="pipe-eng">' +
+        '<div class="pipe-eng-head"><span class="pipe-eng-id">' + esc(e.id) + '</span><h4>' + esc(e.name) + '</h4><span class="pipe-eng-st">' + esc(e.status) + '</span></div>' +
+        '<div class="pe-en">' + esc(e.en) + '</div>' +
+        '<div class="tags">' + (e.fit || []).map(function (f) { return '<span class="tag">' + esc(f) + '</span>'; }).join("") + '</div>' +
+        '<p class="pe-stack">' + esc(e.stack) + '</p>' +
+        '<div class="pe-entry">入口：' + esc(e.entry) + '</div>' +
+        '<div class="pe-foot"><button class="btn primary" type="button" data-copy-cmd="' + esc(e.id) + '">复制启动命令</button><button class="btn" type="button" data-jump-tab-inline="检查清单">对照 18 条门禁</button></div>' +
+        '</article>';
+    }).join("") + '</div></section>';
+    h += '<section class="msec"><h3>六步交接与防漂移交付链（SHA-256 绑定验收）</h3><div class="pipe-steps">' + (P.handoffSteps || []).map(function (st) {
+      return '<div class="pipe-step"><b><i>' + esc(st.no) + '</i>' + esc(st.name) + '</b><span>' + esc(st.detail) + '</span></div>';
+    }).join("") + '</div></section>';
+    h += '</div>';
+    box.innerHTML = h;
+    box.querySelectorAll("[data-copy-cmd]").forEach(function (b) {
+      b.onclick = function () {
+        var eng = (P.engines || []).filter(function (x) { return x.id === b.dataset.copyCmd; })[0];
+        if (eng) copy(eng.cmd, "已复制 " + eng.id + " 启动命令");
+      };
+    });
+    box.querySelectorAll("[data-jump-tab-inline]").forEach(function (b) {
+      b.onclick = function () { switchTab(b.dataset.jumpTabInline); };
+    });
   }
   function renderFoot() {
     $("#foot").innerHTML =

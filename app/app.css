@@ -742,3 +742,30 @@ main { padding: 16px clamp(14px, 3vw, 32px) 40px; }
 .rhy b { font-size: 18px; font-weight: 700; }
 .rhy .rv { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .rhy-map { margin: 0 0 6px; max-width: 100%; overflow-x: auto; white-space: pre; font: 12px/1.45 var(--mono); background: var(--soft); border-radius: 10px; padding: 10px 12px; color: var(--ink); }
+
+
+/* ---------- OpenCreator 统一架构管线视图 ---------- */
+.pipe-wrap { display: flex; flex-direction: column; gap: 18px; }
+.pipe-lead { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); }
+.pipe-lead h3 { margin: 0 0 6px; font-size: 17px; }
+.pipe-lead p { margin: 0; color: var(--muted); font-size: 14px; }
+.pipe-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.pipe-metric { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+.pipe-metric .pk { font-size: 12px; color: var(--muted); display: block; }
+.pipe-metric .pv { font-size: 18px; font-weight: 700; color: var(--accent); margin: 4px 0; display: block; }
+.pipe-metric .pn { font-size: 12px; color: var(--muted); }
+.pipe-engines { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.pipe-eng { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.pipe-eng-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pipe-eng-id { font: 700 12px/1 var(--mono); padding: 4px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.pipe-eng-st { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ok); }
+.pipe-eng h4 { margin: 0; font-size: 16px; }
+.pipe-eng .pe-en { font-size: 12px; color: var(--muted); }
+.pipe-eng .pe-stack { font-size: 13px; color: var(--ink); margin: 0; }
+.pipe-eng .pe-entry { font: 12px/1.4 var(--mono); color: var(--muted); background: var(--soft); padding: 6px 8px; border-radius: 8px; word-break: break-all; }
+.pipe-eng .pe-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
+.pipe-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.pipe-step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.pipe-step b { display: block; font-size: 14px; margin-bottom: 4px; }
+.pipe-step b i { font-style: normal; font-family: var(--mono); color: var(--accent); margin-right: 6px; }
+.pipe-step span { font-size: 12.5px; color: var(--muted); }
