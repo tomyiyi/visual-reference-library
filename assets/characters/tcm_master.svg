@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <rect width="400" height="260" fill="#F4EFE6"/>
+  <rect x="16" y="16" width="368" height="228" rx="14" fill="#FAF6EE" stroke="#D9CEBC" stroke-width="2"/>
+  <circle cx="330" cy="56" r="24" fill="#B3261E" opacity="0.9"/>
+  <text x="330" y="61" text-anchor="middle" fill="#FAF6EE" font-size="14" font-weight="bold">本草</text>
+  <!-- 老中医阿青师父卡通形象 -->
+  <circle cx="135" cy="108" r="42" fill="#F7D5B5" stroke="#2B241D" stroke-width="3"/>
+  <path d="M98 92 Q135 58 172 92" fill="#E5E7EB" stroke="#2B241D" stroke-width="3"/>
+  <circle cx="120" cy="108" r="4" fill="#2B241D"/><circle cx="150" cy="108" r="4" fill="#2B241D"/>
+  <path d="M112 96 Q120 90 128 96 M142 96 Q150 90 158 96" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M120 126 Q135 138 150 126" stroke="#2B241D" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M110 144 Q135 182 160 144" fill="#F3F4F6" stroke="#2B241D" stroke-width="3"/>
+  <path d="M85 224 Q92 160 135 160 Q178 160 185 224 Z" fill="#4A6B53" stroke="#2B241D" stroke-width="3"/>
+  <text x="275" y="128" text-anchor="middle" fill="#2B241D" font-size="22" font-weight="800">阿青师父</text>
+  <text x="275" y="156" text-anchor="middle" fill="#7D7265" font-size="13">中医科普主角 · 三视图已锁</text>
+  <rect x="220" y="176" width="110" height="30" rx="15" fill="#E3AE4F"/>
+  <text x="275" y="196" text-anchor="middle" fill="#2B241D" font-size="13" font-weight="bold">S24 宣纸手帐风</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <rect width="400" height="260" fill="#141821"/>
+  <rect x="16" y="16" width="368" height="228" rx="14" fill="#1E2430" stroke="#334155" stroke-width="2"/>
+  <!-- 小参童正面/侧面示意 -->
+  <circle cx="115" cy="70" r="14" fill="#1E293B" stroke="#F8FAFC" stroke-width="2"/>
+  <circle cx="165" cy="70" r="14" fill="#1E293B" stroke="#F8FAFC" stroke-width="2"/>
+  <circle cx="140" cy="112" r="40" fill="#FDE2C4" stroke="#F8FAFC" stroke-width="3"/>
+  <circle cx="126" cy="112" r="4.5" fill="#1E293B"/><circle cx="154" cy="112" r="4.5" fill="#1E293B"/>
+  <circle cx="116" cy="122" r="6" fill="#FDA4AF" opacity="0.7"/><circle cx="164" cy="122" r="6" fill="#FDA4AF" opacity="0.7"/>
+  <path d="M130 126 Q140 135 150 126" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M98 224 Q105 160 140 160 Q175 160 182 224 Z" fill="#F59E0B" stroke="#F8FAFC" stroke-width="3"/>
+  <text x="285" y="116" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="800">小参童</text>
+  <text x="285" y="144" text-anchor="middle" fill="#94A3B8" font-size="13">徒弟/提问担当 · 剧情动画IP</text>
+  <rect x="225" y="168" width="120" height="30" rx="15" fill="#38BDF8"/>
+  <text x="285" y="188" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="bold">S25 三视图分镜</text>
+</svg>

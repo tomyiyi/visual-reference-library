@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <rect width="400" height="260" fill="#FFF9F2"/>
+  <rect x="24" y="34" width="106" height="192" rx="12" fill="#FFFFFF" stroke="#F97316" stroke-width="2.5"/>
+  <circle cx="77" cy="95" r="26" fill="#FED7AA" stroke="#1E293B" stroke-width="2.5"/>
+  <path d="M52 175 Q77 132 102 175 Z" fill="#FB923C"/>
+  <text x="77" y="206" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">卡通人物</text>
+  <rect x="147" y="34" width="106" height="192" rx="12" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
+  <rect x="167" y="68" width="66" height="58" rx="8" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+  <polygon points="167,126 195,90 220,115 233,100 233,126" fill="#38BDF8"/>
+  <text x="200" y="206" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">场景背景</text>
+  <rect x="270" y="34" width="106" height="192" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"/>
+  <circle cx="323" cy="98" r="24" fill="#A7F3D0" stroke="#059669" stroke-width="2.5"/>
+  <path d="M311 98 L320 107 L336 89" stroke="#059669" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <text x="323" y="206" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">2151+ 道具</text>
+</svg>

@@ -20,6 +20,8 @@
 
   var TABS = [
     { id: "风格", kind: "styles", hint: "每张卡是一套风格的<b>设计参数</b>，小样按参数自动画出（白板系列另附样图）。复制提示词给 AI，或把参数换算成模板皮肤。" },
+    { id: "人物与场景", kind: "chars", hint: "<b>开源免费卡通人物、场景、道具与中医IP角色库</b>，带可视化样图，点开直接复用，不用每次重新抽卡。" },
+    { id: "开源动画库", kind: "oss_anim", hint: "收录 <b>GitHub 开源动画引擎（A01-A08）、Lemo 66套、MG 15套</b>，可直接按编号喂给 HyperFrames / OpenCreator。" },
     { id: "分布", kind: "map", hint: "风格里<b>哪些重复、哪里空着</b>。按底色、载体、节奏、人物处理四条轴排；点风格编号看详情。" },
     { id: "口播卡片", kind: "cards", hint: "来自自己的成片。先按<b>口播说到什么</b>选卡，再按版式（A 人物全屏 / B 上卡下人 / C 全屏深色 / S 录屏横屏）排。每张卡带画面特点和音效节奏。" },
     { id: "衔接", kind: "carries", hint: "上一段画面怎么<b>长成</b>下一段，而不是被换掉：交界处要有<b>一个东西活下来</b>，并且移动或缩放到下一段里。小样只是示意，点开看做法。" },
@@ -76,6 +78,8 @@
   function allItems(tab) {
     switch (tab.kind) {
       case "styles": return LIB.styles;
+      case "chars": return LIB.styles.filter(function (s) { return s.family === "开源素材资产" || s.id === "S24" || s.id === "S25"; });
+      case "oss_anim": return LIB.styles.filter(function (s) { return s.family === "开源动画库" || s.family === "Lemo 66套" || s.family === "MG 15套"; });
       case "cards": return (LIB.layouts || []).concat(LIB.cards || []);
       case "motion": return LIB.motions.filter(function (m) { return m.tab === tab.id; });
       case "sfx": return LIB.sfx;
@@ -89,7 +93,10 @@
   }
   function hay(it, kind) {
     switch (kind) {
-      case "styles": return [it.id, it.name, it.en, it.family, it.feel, it.prompt, it.fit.join(" "), it.motionNote || ""].join(" ");
+      case "styles":
+      case "chars":
+      case "oss_anim":
+        return [it.id, it.name, it.en, it.family, it.feel, it.prompt, it.fit.join(" "), it.motionNote || ""].join(" ");
       case "cards": return [it.id, it.name, it.en || "", it.scene || "", it.use, it.look, it.cues || "", it.note || "", "版式" + it.layout].join(" ");
       case "motion": return [it.id, it.name, it.en, it.meaning, it.note, it.ask, it.use, it.tags.join(" "), catName(it)].join(" ");
       case "sfx": return [it.id, it.name, it.use, it.suggest || ""].join(" ");
@@ -871,7 +878,7 @@
     var frag = document.createDocumentFragment();
     if (tab.kind === "carries" && !state.q && CARRY_NOT.length) frag.appendChild(notCarryBox());
     list.forEach(function (it) {
-      if (tab.kind === "styles") frag.appendChild(styleCard(it, list));
+      if (tab.kind === "styles" || tab.kind === "chars" || tab.kind === "oss_anim") frag.appendChild(styleCard(it, list));
       else if (tab.kind === "cards") frag.appendChild(cardCard(it, list));
       else if (tab.kind === "motion") frag.appendChild(motionCard(it, list));
       else if (tab.kind === "sfx") frag.appendChild(sfxCard(it));
